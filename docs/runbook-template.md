@@ -16,6 +16,11 @@ What is down / degraded / at risk. Who is affected.
 1. `command` — expected vs what you saw, and what each result means.
 2. ...
 
+## Recovery order
+
+When several systems are down, the order that respects dependencies (network →
+hypervisor/platform → storage → guests/services → apps), each with its check.
+
 ## Fix
 
 Exact commands, in order, with the verification step after each. Mark
@@ -29,6 +34,11 @@ How you know it is actually fixed (health check, user confirmation, metric).
 
 - Root cause: ...
 - Hardening applied / proposed (so this runbook shrinks next time): ...
+
+## Still single points of failure
+
+What this runbook cannot fix in software (hardware, one-of-a-kind boxes, external
+providers) — so nobody mistakes "hardened" for "redundant".
 
 ## History
 
