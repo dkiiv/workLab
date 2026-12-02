@@ -241,7 +241,7 @@ def _block_msg(hits: list[dict], where: str) -> str:
     lines.append("Put the real value in a gitignored path (``*.env`` is ignored) and write the "
                  "PATH in the doc, not the value. Bypass deliberately: git --no-verify or "
                  "WORK_GUARD_OFF=1. If a real secret reached GitHub, follow the scrub steps "
-                 "in the hermes-shared-skills skill and rotate it.")
+                 "in the work-shared-skills skill and rotate it.")
     return "\n".join(lines)
 
 
