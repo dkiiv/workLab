@@ -11,10 +11,13 @@ elsewhere may be referenced here.
 
 | Skill | Category | What it covers |
 |---|---|---|
-| `work-shared-skills` | autonomous-ai-agents | this folder itself: setup on a new host, import review, secret scrubs, sync loop |
+| `work-shared-skills` | autonomous-ai-agents | this folder itself: setup on a new host, import review, clone moves, index drift, secret scrubs, sync loop |
+| `docs-live-sync` | devops | verify and refresh repo docs against live systems: single-doc, full audit, retirement sweeps, commit hygiene |
 
-Seed skill(s) above; add a row with every new skill (the guard's `check` blocks
-a skill folder that has no index row, and an index row with no folder).
+Seed skills above (the meta-skill for this folder + the docs drift procedure); add a
+row with every new skill (the guard's `check` blocks a skill folder that has no index
+row, and an index row with no folder). Keep every skill in a `<category>/` folder: the
+index check only sees depth-2 skills, so a top-level skill is silently unindexed.
 
 Fill the environment out as you work: when an agent learns anything durable
 about a work system, it becomes a skill (procedure) or a `docs/` file
@@ -22,7 +25,7 @@ about a work system, it becomes a skill (procedure) or a `docs/` file
 
 Deliberately **never** in this repo: anything personal, any personal-infrastructure
 knowledge, credentials, or data from work sources that a company policy says may
-not be stored in git. When in doubt, ask Curtis before committing.
+not be stored in git. When in doubt, ask the repo owner before committing.
 
 Layout is the normal Hermes skills layout: `<category>/<skill>/SKILL.md` plus
 optional `references/ scripts/ templates/ assets/`.
@@ -43,7 +46,7 @@ local copy and never reach git. Shared skills must exist **only** here.
 
 ## Setting up another Hermes agent (paste this to the agent)
 
-> Configure yourself to use the shared skills in Curtis's private repo **workLab**,
+> Configure yourself to use the shared skills in the private repo **workLab**,
 > folder `hermes-skills/`, cloned to `~/Git/work/workLab`. Follow
 > `hermes-skills/README.md` in that repo, section "Setting up another Hermes
 > agent", steps 1–7. Report the output of step 5 and of the `doctor` command in
@@ -54,10 +57,10 @@ Steps for the agent:
 1. **Clone the repo** (skip if already cloned; then just `git pull --ff-only`):
    ```bash
    mkdir -p ~/Git/work && cd ~/Git/work
-   git clone <workLab remote URL — ask Curtis / see repo README "Getting started"> workLab
+   git clone <workLab remote URL — ask the repo owner / see repo README "Getting started"> workLab
    ```
    The repo is private. If the clone fails with an auth error, **stop and ask
-   Curtis** for GitHub access on this machine (a deploy key with write access is
+   the repo owner** for GitHub access on this machine (a deploy key with write access is
    the simplest). Never paste keys or tokens into chat or into this repo.
 
 2. **Find your own custom skills** (the ones not bundled with Hermes):
@@ -77,7 +80,7 @@ Steps for the agent:
      after checking it holds no passwords, tokens, keys or PINs — and no knowledge
      from other environments (it belongs there, not here).
    - **already here with the same name:** diff the two. Merge anything new from your
-     copy into the shared one. If unsure, ask Curtis.
+     copy into the shared one. If unsure, ask the repo owner.
 
 3. **Back up and remove the local copies** of every skill that now lives here
    (otherwise they shadow the shared ones, see precedence above):
@@ -98,7 +101,7 @@ Steps for the agent:
 
 5. **Verify:** every shared skill must show source `create_dir` (or `external`), none `local`:
    ```bash
-   hermes skills list | grep -E 'work-shared-skills'
+   hermes skills list | grep -E 'work-shared-skills|docs-live-sync'
    ```
    Then start a new session (the skill index is built at session start).
 
@@ -137,8 +140,8 @@ same report the session nudge uses.
   The `skill_manage` post-tool hook auto-commits+pushes; if it refused, fix what it
   named rather than bypassing.
 - **Conflict:** never force-push and never discard the other agent's change (only
-  exception: Curtis-approved history scrubs of secrets, announced to every agent). Merge
-  both edits by hand; if the intent conflicts, ask Curtis.
+  exception: owner-approved history scrubs of secrets, announced to every agent). Merge
+  both edits by hand; if the intent conflicts, ask the repo owner.
 - **No secrets, ever** — skills are plain text in git. Refer to the file path that holds a
   secret instead (e.g. `/etc/app/app.env`). The pre-commit/pre-push hooks scan added
   lines and block credential-shaped strings (`guard:allow` at end-of-line whitelists one
