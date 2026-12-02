@@ -23,6 +23,8 @@ land here. This skill covers setup, imports, review, moves and secret scrubs.
 `files/hermes-skills-git/work_skills_guard.py` + `hooks/` enforce the rules:
 - git pre-commit/pre-push scan added lines for credential-shaped text (tier-1 blocks;
   tier-2 reports; `guard:allow` at end-of-line whitelists one line; `*.env` is gitignored).
+  The git hooks scan the clone git runs them in; the Hermes hooks and CLI use
+  `WORK_REPO` or `REPO_DEFAULT` — one more reason to keep the clone at the canonical path.
   Env-var references (`os.environ`, `process.env.X`, `"env.VAR"` gateway configs) and
   call-expression values (`token = x.decode(...)`) are not flagged.
 - Hermes hook `pre_llm_call`: first turn of a session pulls --ff-only when the clone is

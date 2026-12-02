@@ -55,6 +55,20 @@ def _repo() -> Path:
     return Path(os.environ.get("WORK_REPO", REPO_DEFAULT)).expanduser().resolve()
 
 
+def _hook_repo() -> Path:
+    """The clone git is running a git hook for. Git starts hooks at the worktree root, so ask
+    git rather than trusting WORK_REPO / REPO_DEFAULT: a clone that lives anywhere else would
+    otherwise be scanned at the wrong path, crash, fail open, and commit unscanned."""
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
+                             text=True, timeout=30, check=False).stdout.strip()
+        if top:
+            return Path(top).resolve()
+    except Exception:
+        pass
+    return _repo()
+
+
 def _off() -> bool:
     return os.environ.get("WORK_GUARD_OFF", "").lower() not in ("", "0", "false", "no")
 
@@ -561,7 +575,7 @@ def _ensure_identity(repo: Path) -> None:
 def git_hook_pre_commit() -> int:
     if _off():
         return 0
-    t1 = [h for h in scan_staged(_repo()) if h["tier"] == 1]
+    t1 = [h for h in scan_staged(_hook_repo()) if h["tier"] == 1]
     if t1:
         print(_block_msg(t1, "the staged changes"), file=sys.stderr)
         return 1
@@ -572,7 +586,7 @@ def git_hook_pre_push() -> int:
     """stdin lines: <local_ref> <local_sha> <remote_ref> <remote_sha>."""
     if _off():
         return 0
-    repo, bad = _repo(), []
+    repo, bad = _hook_repo(), []
     for line in sys.stdin:
         parts = line.split()
         if len(parts) < 4:

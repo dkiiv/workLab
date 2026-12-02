@@ -22,7 +22,7 @@ Edit the constants at the top of `work_skills_guard.py`:
 
 | When | What |
 |---|---|
-| every `git commit` / `git push` (any tool, any user in the clone) | `hooks/pre-commit` + `hooks/pre-push` scan added lines for secret-shaped text; tier-1 = blocked, tier-2 = reported |
+| every `git commit` / `git push` (any tool, any user in the clone) | `hooks/pre-commit` + `hooks/pre-push` scan added lines for secret-shaped text; tier-1 = blocked, tier-2 = reported. They scan the clone git runs them in (`git rev-parse --show-toplevel`), so a clone outside `REPO_DEFAULT` is still scanned |
 | first turn of every Hermes session | `hooks.pre_llm_call` → `--hook pre-llm`: `pull --ff-only` when the clone is clean; otherwise injects ONE compact nudge (deduped per session) listing what needs attention |
 | after every successful `skill_manage` | `hooks.post_tool_call` (matcher `^skill_manage$`) → `--hook post-tool`: scan + commit + push the change under the repo identity, so "an agent edited a skill" implies "all agents have it" |
 | on demand | `check` (same report as the nudge), `doctor` (report + wiring), `commit-skills`, `push`, `scan-tree`, `scan-text` |

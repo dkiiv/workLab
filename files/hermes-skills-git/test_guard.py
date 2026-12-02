@@ -167,11 +167,17 @@ def main() -> int:
         g(r2, "add", "-A")
         p = g(r2, "commit", "-m", "raw with secret")
         ok(p.returncode != 0 and "secret-shaped" in text(p), "pre-commit blocks a raw git commit", text(p))
+        p = g(r2, "commit", "-m", "raw with secret", env={"WORK_REPO": str(Path(tmp) / "elsewhere")})
+        ok(p.returncode != 0 and "secret-shaped" in text(p),
+           "pre-commit scans the clone git runs it in, not WORK_REPO/REPO_DEFAULT", text(p))
         ok(bad.exists(), "a blocked commit leaves the files on disk untouched")
         p = g(r2, "commit", "-m", "raw with secret", "--no-verify")
         ok(p.returncode == 0, "--no-verify bypasses (documented escape hatch)", text(p))
         p = g(r2, "push", "origin", "main")
         ok(p.returncode != 0 and "secret-shaped" in text(p), "pre-push blocks the push of that commit", text(p))
+        p = g(r2, "push", "origin", "main", env={"WORK_REPO": str(Path(tmp) / "elsewhere")})
+        ok(p.returncode != 0 and "secret-shaped" in text(p),
+           "pre-push scans the clone git runs it in, not WORK_REPO/REPO_DEFAULT", text(p))
         p = run(r2, "push", home=fake_home(tmp, "hooks"))
         ok(p.returncode == 2 and "secret-shaped" in p.stdout, "guard push action blocks too", text(p))
 
