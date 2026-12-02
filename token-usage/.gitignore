@@ -1,0 +1,4 @@
+# screenshots / scratch renders are made on demand, not tracked
+*.png
+*.tmp
+__pycache__/
