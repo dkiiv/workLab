@@ -2,7 +2,7 @@
 """work-skills-guard — enforcement layer for the shared skills folder.
 
 the repo owner's Hermes agents share procedures through ``hermes-skills/`` in the private
-``work-agent/workLab`` repo. The sync rules (pull before editing, commit + push after, never
+``workLab`` repo. The sync rules (pull before editing, commit + push after, never
 commit secrets, no local copy shadowing a shared one) lived only as prose in
 ``hermes-skills/README.md`` — nothing checked them, so skill edits sat uncommitted or
 unpushed where no other agent could ever see them. This makes the rules mechanical:
@@ -118,6 +118,8 @@ _T2 = [(n, re.compile(p)) for n, p in _TIER2]
 _FP = re.compile(
     r"(?i)"
     r"os\.environ|getenv|key_env|config get|settings\.|\.get\("
+    r"|process\.env\.|[\"']env\.[A-Z][A-Z0-9_]*[\"']"  # JS env lookup; gateway-config \"env.VAR\" refs
+    r"|[:=]\s*[A-Za-z_][\w.]*\("  # the value is a call expression (token = assertion.decode(...)), not a literal
     r"|[:=]\s*(?:full-attention|none|null|true|false|auto|str|int|bool|dict|list|placeholder)\b"
     r"|^\s*(?:#|//|\*|--|>\s)"
     r"|\b(?:name|key|var|field|column|file|path|dir|env|mode|unit|service|table)\s*[:=]\s*\w+$"

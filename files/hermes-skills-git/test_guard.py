@@ -120,11 +120,15 @@ def main() -> int:
            "the guard's own source never self-flags")
         for pos in (SECRET.strip(), 'password = "SuperSecret12345678"', "aws = AKIAIOSFODNN7EXAMPLE",
                     "sk-abcdefghijklmnopqrstuvwxyz1234", "x: postgres://usr:secretword@host/db",
-                    SECRET2.strip(), "card 4242424242424242"):
+                    SECRET2.strip(), "card 4242424242424242",
+                    'secret = "envSuperSecret12345678"'):
             ok(bool([h for h in gr.scan_text(pos) if h["tier"] == 1]), f"blocks: {pos[:36]}")
         for neg in ('token = os.environ.get("X_TOKEN")', "key_env: SOME_SERVICE_KEY",
                     "# password lives in /etc/app/app.env", "0500000000000001",
                     "password_hash: scrypt$abc", "token: full-attention",
+                    'api_key: "env.GATEWAY_KEY"', "api_key: os.environ/OPENAI_API_KEY",
+                    "new AccessAuth({secret:process.env.APP_SECRET})",
+                    "token = assertion.decode('ascii')",
                     'token = "ghp_AAAAAAAAAAAA1111111111"  # guard:allow'):
             ok(not [h for h in gr.scan_text(neg) if h["tier"] == 1], f"ignores: {neg[:42]}")
         ok(gr._luhn_ok("4242424242424242") and not gr._luhn_ok("1234567890123456"), "luhn gate")

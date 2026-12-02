@@ -44,7 +44,8 @@ README index drift, and missing wiring.
   something is wrong; output becomes part of every future turn's context otherwise.
 - **Bypassable on purpose.** `git --no-verify`, `WORK_GUARD_OFF=1`, or
   `... uninstall`. A guard people route around is worse than none — that is why the
-  scanner has false-positive gates (env lookups, placeholders, non-Luhn digit runs) and
+  scanner has false-positive gates (env lookups and `env.VAR` / `process.env.X` references,
+  call-expression values, placeholders, non-Luhn digit runs) and
   a `guard:allow` end-of-line escape hatch.
 - Repo-local git identity only; global config is never touched.
 
