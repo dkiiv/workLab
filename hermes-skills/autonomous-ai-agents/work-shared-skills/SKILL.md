@@ -1,7 +1,7 @@
 ---
 name: work-shared-skills
 description: "Use when sharing Hermes skills between agents via git in the workLab repo: setup, import review, secret scrubs, sync loop."
-version: 1.2.0
+version: 1.3.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -27,6 +27,10 @@ land here. This skill covers setup, imports, review, moves and secret scrubs.
   `WORK_REPO` or `REPO_DEFAULT` — one more reason to keep the clone at the canonical path.
   Env-var references (`os.environ`, `process.env.X`, `"env.VAR"` gateway configs) and
   call-expression values (`token = x.decode(...)`) are not flagged.
+- Commit messages carry a machine label ONLY from `WORK_GUARD_HOST` (export it per machine
+  in the shell profile / Hermes env); the raw hostname is never embedded — this repo is
+  public staging. Unset simply omits the "on <label>" segment. `commit-skills --reason
+  "..."` puts your reason in the message subject.
 - Hermes hook `pre_llm_call`: first turn of a session pulls --ff-only when the clone is
   clean, else injects ONE compact nudge. If you see a `[work-skills-guard]` note in a
   user message, act on it (usually: `... commit-skills`). A dirty `docs/`/`files/` in the
