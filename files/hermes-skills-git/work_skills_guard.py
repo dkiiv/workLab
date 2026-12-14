@@ -511,12 +511,18 @@ def commit_skills(repo: Path, reason: str = "manual", *, push: bool = True) -> t
         t2 = [h for h in hits if h["tier"] == 2]
         files = _git(repo, "diff", "--cached", "--name-only").splitlines()
         names = sorted({f.split("/")[2] for f in files if len(f.split("/")) > 2}) or ["repo"]
-        host = subprocess.run(["hostname"], capture_output=True, text=True).stdout.strip() or "?"
+        # Machine label for the commit message. The raw `hostname` is NEVER used:
+        # this repo is public staging and the machine running the guard may be a
+        # personal one whose name must not land in public history. Set
+        # WORK_GUARD_HOST per machine (shell profile / Hermes env) to get
+        # "edited on <label>" messages; unset omits the host segment entirely.
+        host = os.environ.get("WORK_GUARD_HOST", "").strip()
+        where = f" on {host}" if host else ""
         if label == "skills":
-            msg = f"{' + '.join(names[:3])}: shared skills edited on {host} ({reason})"
+            msg = f"{' + '.join(names[:3])}: shared skills edited{where} ({reason})"
         else:
             top = sorted({"/".join(f.split("/")[:2]) for f in files})
-            msg = f"{' + '.join(top[:3])}: repo updates on {host} ({reason})"
+            msg = f"{' + '.join(top[:3])}: repo updates{where} ({reason})"
         if t2:
             msg += "\n\nGuard review notes (not secrets, check by eye): " \
                    f"{'; '.join(sorted({h['rule'] for h in t2})[:4])}"
@@ -829,7 +835,10 @@ def main(argv: list[str]) -> int:
             print(f"{n1} tier-1 / {len(hits) - n1} tier-2 hit(s)")
             return 1 if n1 else 0
         if mode == "commit-skills":
-            code, msg = commit_skills(repo, "commit-skills", push="--no-push" not in rest)
+            reason = "commit-skills"
+            if "--reason" in rest and rest.index("--reason") + 1 < len(rest):
+                reason = " ".join(rest[rest.index("--reason") + 1:])
+            code, msg = commit_skills(repo, reason, push="--no-push" not in rest)
             print(msg)
             return code
         if mode == "push":

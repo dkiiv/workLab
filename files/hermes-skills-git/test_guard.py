@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -156,7 +157,13 @@ def main() -> int:
         ok(leaked.exists(), "refused file stays on disk (work not lost)")
         leaked.unlink()
         edit_skill(repo, 2)
-        ok(run(repo, "commit-skills", home=home).returncode == 0, "a later clean edit still commits")
+        p = run(repo, "commit-skills", "--reason", "label test", home=home,
+                env={"WORK_GUARD_HOST": "test-machine"})
+        subj = g(repo, "log", "-1", "--format=%s").stdout.strip()
+        ok(p.returncode == 0 and "(label test)" in subj and "on test-machine" in subj,
+           "--reason reaches the message; WORK_GUARD_HOST is the only host-label source", subj)
+        ok(socket.gethostname().split(".")[0] not in subj,
+           "the raw machine hostname never lands in a commit message", subj)
         p = run(repo, "push", home=home)
         ok(p.returncode == 0, "push with nothing to push is a clean no-op", text(p))
 
