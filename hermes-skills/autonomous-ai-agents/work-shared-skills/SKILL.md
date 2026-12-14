@@ -1,7 +1,7 @@
 ---
 name: work-shared-skills
 description: "Use when sharing Hermes skills between agents via git in the workLab repo: setup, import review, secret scrubs, sync loop."
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -103,13 +103,16 @@ claiming the guard is live, and note the new config takes over next session.
 
 `doctor`/`check` before writing → edit → add the `hermes-skills/README.md` index row AND the
 per-machine path label in the same pass → `... commit-skills --reason "..."` → re-run
-`check --fetch`; must print OK. Auto commit+push fires ONLY on `skill_manage` — a skill or
-README change made with `write_file`/`patch` sits unpushed until you run `commit-skills`.
-The index rows (backtick name as first table cell) and the folder are compared BOTH ways, so
-a missing row or a row whose folder was deleted/renamed is a hard block on the next
-session-start nudge. `scan-tree` T1 hits inside `files/` also block commits — confirm the hit
-is a false positive and propose a `guard:allow` marker to the repo owner rather than silently
-marking files you don't own.
+`check --fetch`; must print OK. Auto commit+push fires ONLY on `skill_manage` — any repo change
+(skill, README, `docs/`, or `files/`) made with `write_file`/`patch`/`git commit` sits unpushed
+until you run `commit-skills` (or `push`). The repo owner's expectation: agents document what
+they found and did in this repo and it reaches the remote without being asked — never leave a
+commit sitting unpushed, and never report repo work done while `git status -sb` still shows the
+branch ahead of `origin/main`. The index rows (backtick name as first table cell) and the folder
+are compared BOTH ways, so a missing row or a row whose folder was deleted/renamed is a hard
+block on the next session-start nudge. `scan-tree` T1 hits inside `files/` also block commits —
+confirm the hit is a false positive and propose a `guard:allow` marker to the repo owner rather
+than silently marking files you don't own.
 
 ## Fixing README index drift
 
@@ -126,12 +129,12 @@ find . -mindepth 2 -name SKILL.md | sed 's|^\./||;s|/SKILL.md$||' | sort
 python3 ../files/hermes-skills-git/work_skills_guard.py check
 ```
 
-The guard's index check globs `*/*/SKILL.md` — depth 2 only — so a skill sitting at the TOP
-level with no category folder is invisible to it: `check: OK` does NOT mean the README lists
-every skill. Report unindexed top-level skills as a separate finding with both fixes named
-(widen the glob + keep `test_guard.py` green, vs. move them into category folders — which
-changes paths and needs a reindex) and let the repo owner choose; never relocate skills
-inside an index-only commit.
+The guard's index check globs BOTH depths — `<category>/<skill>/SKILL.md` and root-level
+`<skill>/SKILL.md` — so a skill missing its README row is reported at either depth, and a row
+whose folder was deleted or renamed is reported as a ghost. Uncategorized (top-level) skill
+folders are legal; no relocation is needed to make them indexable. Fix drift by editing the
+README rows in the same commit as the skill change, never by relocating skill folders inside an
+index-only commit.
 
 ## Proving the guard is actually installed
 

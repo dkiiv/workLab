@@ -16,8 +16,8 @@ elsewhere may be referenced here.
 
 Seed skills above (the meta-skill for this folder + the docs drift procedure); add a
 row with every new skill (the guard's `check` blocks a skill folder that has no index
-row, and an index row with no folder). Keep every skill in a `<category>/` folder: the
-index check only sees depth-2 skills, so a top-level skill is silently unindexed.
+row, and an index row with no folder). The index check sees both `<category>/<skill>/`
+and top-level `<skill>/` folders; prefer category folders so the tree stays navigable.
 
 Fill the environment out as you work: when an agent learns anything durable
 about a work system, it becomes a skill (procedure) or a `docs/` file
