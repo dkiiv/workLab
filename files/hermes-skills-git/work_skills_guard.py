@@ -345,7 +345,10 @@ def check_skills(repo: Path, *, fetch: bool = False) -> dict:
 
     # Shadowing: ~/.hermes/skills beats create_dir/external_dirs in precedence, so a
     # leftover local copy wins silently and its edits never reach git.
-    shared = {p.parent.name for p in repo.glob(f"{SKILLS_SUB}/*/*/SKILL.md")}
+    # Both depths: <category>/<skill>/SKILL.md and root-level <skill>/SKILL.md —
+    # uncategorized skills are legal here, and a blind spot reads as README ghosts.
+    shared = {p.parent.name for pat in (f"{SKILLS_SUB}/*/*/SKILL.md", f"{SKILLS_SUB}/*/SKILL.md")
+              for p in repo.glob(pat)}
     local_dir = Path.home() / ".hermes/skills"
     shadows = sorted({c.parent.name for pat in ("*/*/SKILL.md", "*/SKILL.md")
                       for c in local_dir.glob(pat) if c.parent.name in shared})

@@ -233,6 +233,17 @@ def main() -> int:
         ok("shadow" in p.stdout and "work-shared-skills" in p.stdout,
            "detects a local copy shadowing a shared skill", p.stdout[:300])
         ok("untracked" in p.stdout, "detects untracked files under the skills dir", p.stdout[:250])
+        # regression: root-level (uncategorized) skill folders must count for the
+        # README-index check — they were invisible, ghosting every indexed row
+        rootdir = Path(r3) / "hermes-skills" / "zz-root-probe"
+        rootdir.mkdir()
+        (rootdir / "SKILL.md").write_text("# probe\n")
+        p = run(r3, "check", home=h3)
+        ok("README index rows with no skill folder" not in p.stdout,
+           "root-level skill folders satisfy their README rows (no ghost reports)", p.stdout[:300])
+        ok("missing from the hermes-skills/README.md index" in p.stdout and "zz-root-probe" in p.stdout,
+           "an unindexed root-level skill is reported missing from the index", p.stdout[:300])
+        shutil.rmtree(rootdir)
         (Path(r3) / SKILL_DIR / "secret.md").write_text(SECRET)
         p = run(r3, "check", home=h3)
         ok("secret-shaped" in p.stdout, "flags secrets sitting in the dirty worktree", p.stdout[:300])
